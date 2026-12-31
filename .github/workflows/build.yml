@@ -52,15 +52,6 @@ jobs:
           echo "GALLIUM_DRIVER=llvmpipe" >> "$GITHUB_ENV"
       - name: Test the mod in the game
         run: ./gradlew runClientGameTest --console=plain
-      - name: TEMPORARY print screenshots
-        shell: pwsh
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          Get-ChildItem build/run/clientGameTest/screenshots/*.png | ForEach-Object {
-            $i=[Drawing.Image]::FromFile($_.FullName); $m=New-Object IO.MemoryStream; $i.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg)
-            $b=[Convert]::ToBase64String($m.ToArray()); "SHOT " + $_.Name
-            for($k=0;$k -lt $b.Length;$k+=4000){"B64 " + $b.Substring($k,[Math]::Min(4000,$b.Length-$k))}
-          }
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

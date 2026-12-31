@@ -47,6 +47,7 @@ final class DropHudScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		DropHudRenderer.drawForSettings(graphics);
 		super.extractRenderState(graphics);
 		String help = "Drag the HUD to move it. Esc saves.";
 		graphics.text(font, help, (width - font.width(help)) / 2, height - 90, 0xFFFFFFFF, true);

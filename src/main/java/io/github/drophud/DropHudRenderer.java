@@ -36,20 +36,21 @@ final class DropHudRenderer implements HudElement {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		DropHudConfig config = DropHudClient.config;
-		boolean settings = Minecraft.getInstance().gui.screen() instanceof DropHudScreen;
-		List<Row<ItemStack>> rows = DropHudClient.drops;
-
-		if (settings && rows.isEmpty()) {
-			rows = examples();
-		}
-
-		if (rows.isEmpty() || !config.enabled && !settings) {
-			shown = List.of();
+		// The settings screen draws the HUD itself, because everything behind a screen is blurred.
+		if (Minecraft.getInstance().gui.screen() instanceof DropHudScreen) {
 			return;
 		}
 
-		draw(graphics, config, rows);
+		if (DropHudClient.config.enabled && !DropHudClient.drops.isEmpty()) {
+			draw(graphics, DropHudClient.config, DropHudClient.drops);
+		} else {
+			shown = List.of();
+		}
+	}
+
+	/** On the settings screen, also when it is off. Without drops it shows examples. */
+	static void drawForSettings(GuiGraphicsExtractor graphics) {
+		draw(graphics, DropHudClient.config, DropHudClient.drops.isEmpty() ? examples() : DropHudClient.drops);
 	}
 
 	private static List<Row<ItemStack>> examples() {

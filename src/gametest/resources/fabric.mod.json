@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "drophud-gametest",
+  "version": "1.0.0",
+  "name": "MineBounds Drop HUD game tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["io.github.drophud.DropHudGameTest"]
+  },
+  "depends": { "drophud": "*" }
+}

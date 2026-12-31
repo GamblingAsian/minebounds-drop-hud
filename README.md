@@ -1,0 +1,40 @@
+# MineBounds Drop HUD (Minecraft 26.4.1, Fabric)
+
+Lists the custom drops lying around you before you pick them up: rarest first, with how many there are and how far
+away the nearest one is.
+
+## Get the jar
+
+Download it from the [latest release](../../releases/latest) and put it in your `mods` folder with
+Fabric Loader 0.20.1+ and Fabric API for 26.4.1. Minecraft 26.4.1 needs Java 25.
+
+## Use
+
+| Command | What it does |
+| --- | --- |
+| `/drophud` | Opens the settings. Drag the HUD there to move it |
+| `/drophud toggle` | Turns the HUD on or off |
+| `/updatedrophud` | Checks for a new version and downloads it. `/updateallmods` does this too |
+
+The name's color is the item's rarity on the wiki: gray Common, green Uncommon, blue Rare, purple Ultra Rare and red
+Hyper Rare. Within one rarity, the item with the worst odds comes first. White names aren't on the wiki yet; they come
+last and only show with "Show: Every drop".
+
+## Good to know
+
+- Every item with a custom name counts, also one that a player dropped. Normal Minecraft items are left out.
+- It shows other players' loot too if the server sends it to you. The game doesn't say whose it is.
+- A drop shows up once the mob is dead. Before that, the server hasn't decided on it.
+- It only reads what the server already sent. It sends nothing, picks nothing up and changes no items.
+
+## The item list
+
+`src/main/resources/drophud/items.tsv` has the names, rarities and odds from the
+[wiki](https://minebounds.com/wiki). To refresh it from the
+[MineBounds Drops](https://github.com/GamblingAsian/minebounds-drops) data: `python3 scripts/items.py ../minebounds-drops`.
+
+## Auto update
+
+The mod checks this repository's releases at launch, downloads a newer jar and swaps it in when the game closes. To
+send a change to players, raise `version` in `gradle.properties`: once it is on the main branch and the tests pass, it
+is released. To build on your own computer: `./gradlew build` with JDK 25.

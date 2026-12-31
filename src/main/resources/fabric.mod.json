@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "drophud",
+  "version": "${version}",
+  "name": "MineBounds Drop HUD",
+  "description": "Lists the custom drops lying around you, rarest first, before you pick them up.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.drophud.DropHudClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "gamblingasian:update_command": "updatedrophud"
+  }
+}

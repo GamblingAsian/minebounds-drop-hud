@@ -16,7 +16,7 @@ import java.util.Set;
 public final class LootFinder {
 	/** Loot can land a little before the game sees the death, and some of it later. */
 	private static final int BEFORE_DEATH = 10;
-	private static final int AFTER_DEATH = 40;
+	private static final int AFTER_DEATH = 25;
 	private static final double REACH = 3;
 	private static final double REACH_UP = 4;
 	/** How long a hit counts as fighting. */

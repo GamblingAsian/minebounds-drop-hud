@@ -60,6 +60,8 @@ public final class DropHudGameTest implements FabricClientGameTest {
 
 	/** Another fight farther away, a pet right beside the player and an item on the ground. */
 	private void crowd() {
+		// The last mob died here, so an item that appears right away would count as its loot.
+		context.waitTicks(40);
 		run("summon cow 1.5 100 1.5 {NoAI:1b,Tags:['pet']}");
 		husk("near", 5, "Infested Key");
 		husk("far", 14, "Elder Scroll");

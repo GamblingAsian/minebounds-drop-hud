@@ -27,11 +27,15 @@ public final class DropHudGameTest implements FabricClientGameTest {
 			world = singleplayer;
 			run("gamerule spawn_mobs false");
 			run("gamemode survival @a");
+			run("forceload add -20 -20 20 20");
+			run("forceload add -3 -103 3 -98");
+			context.waitTicks(20);
+			run("fill -3 99 -103 3 99 -98 minecraft:stone");
 			run("fill -20 99 -20 20 99 20 minecraft:stone");
 			run("fill -20 100 -20 20 106 20 minecraft:air");
 			run("kill @e[type=item]");
 			run("tp @a 0.5 100 0.5 0 20");
-			context.waitTicks(20);
+			context.waitTicks(60);
 			check("nothing is shown without drops", shown().isEmpty());
 			mob();
 			crowd();
@@ -58,36 +62,34 @@ public final class DropHudGameTest implements FabricClientGameTest {
 		until("and goes away", () -> shown().isEmpty());
 	}
 
-	/** Another fight farther away, a pet right beside the player and an item on the ground. */
+	/** Without setting anything: loot of a mob that is only a model, a pet, an own throw and a teleport. */
 	private void crowd() {
-		// The last mob died here, so an item that appears right away would count as its loot.
-		context.waitTicks(40);
+		// How MineBounds builds its mobs: nothing here is a mob to the game.
+		run("summon interaction 0.5 100 6.5 {width:1f,height:2f,Tags:['model']}");
 		run("summon cow 1.5 100 1.5 {NoAI:1b,Tags:['pet']}");
-		husk("near", 5, "Infested Key");
-		husk("far", 14, "Elder Scroll");
-		item(2, 6, "feather", 1, "custom_name='Thrown Away'");
-		context.waitTicks(60);
-		check("a thrown item is not shown: " + shown(), shown().isEmpty());
-		run("damage @e[tag=near,limit=1] 1 minecraft:player_attack by @p");
-		run("damage @e[tag=far,limit=1] 1 minecraft:player_attack by @p");
-		context.waitTicks(20);
-		run("damage @e[tag=far,limit=1] 1000 minecraft:player_attack by @p");
-		context.waitTicks(30);
-		check("the drop of the mob farther away is not shown: " + shown(), shown().isEmpty());
-		run("damage @e[tag=near,limit=1] 1000 minecraft:player_attack by @p");
-		until("only the closest mob's drop shows up", () -> shown().equals(List.of("Infested Key")));
-		context.waitTicks(60);
-		check("and stays until it is picked up: " + shown(), shown().equals(List.of("Infested Key")));
+		context.waitTicks(10);
+		item(0, 6, "tripwire_hook", 1, "custom_name='Infested Key'");
+		until("the drop of a mob that is only a model shows up", () -> shown().equals(List.of("Infested Key")));
+		run("kill @e[tag=model]");
+		run("give @a feather[custom_name='Thrown Away']");
+		context.waitTicks(5);
+		context.getInput().pressKey(InputConstants.KEY_Q);
+		context.waitTicks(10);
+		check("the thrown item is on the ground", context.computeOnClient(client -> !client.level.getEntitiesOfClass(
+				net.minecraft.world.entity.item.ItemEntity.class, client.player.getBoundingBox().inflate(20),
+				item -> item.getItem().getHoverName().getString().equals("Thrown Away")).isEmpty()));
+		check("but not shown, and the drop stays: " + shown(), shown().equals(List.of("Infested Key")));
 		context.takeScreenshot("crowd");
 		run("kill @e[tag=pet]");
 		run("kill @e[type=item]");
 		until("nothing is left", () -> shown().isEmpty());
-	}
-
-	private void husk(String tag, int z, String drop) {
-		run("summon husk 0.5 100 " + z + ".5 {NoAI:1b,Tags:['" + tag + "'],DeathLootTable:'minecraft:empty',"
-				+ "equipment:{mainhand:{id:'minecraft:tripwire_hook',count:1,components:{custom_name:'" + drop + "'}}},"
-				+ "drop_chances:{mainhand:2.0f}}");
+		run("tp @a 0.5 100 -100.5");
+		context.waitTicks(60);
+		item(0, 6, "feather", 1, "custom_name='Already There'");
+		run("tp @a 0.5 100 0.5 0 20");
+		context.waitTicks(80);
+		check("what lay there on arrival is not shown: " + shown(), shown().isEmpty());
+		run("kill @e[type=item]");
 	}
 
 	private void ground() {

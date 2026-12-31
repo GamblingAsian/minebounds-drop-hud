@@ -22,10 +22,11 @@ last and only show with "Show: Every drop".
 
 ## Good to know
 
-- Your mob is one you hit by hand, or else the closest one being fought when it dies, unless another player stands
-  closer to it. The server doesn't say where an item came from, so the mod goes by the place and the moment that it
-  appears. Items that players throw on the ground are left out.
+- The server doesn't say where an item came from, so an item counts as yours if it appears within 24 blocks and no other
+  player is closer to it. That leaves out what others throw on the ground or get from their own fights. What you throw
+  yourself, and what already lay there when you came, is left out too.
 - Is something missing? Set "From" to "everything nearby" in `/drophud` to list all custom items on the ground.
+  `logs/latest.log` says why each item was left out.
 - Every item with a custom name counts. Normal Minecraft items are left out.
 - A drop shows up once the mob is dead. Before that, the server hasn't decided on it.
 - It only reads what the server already sent. It sends nothing, picks nothing up and changes no items.

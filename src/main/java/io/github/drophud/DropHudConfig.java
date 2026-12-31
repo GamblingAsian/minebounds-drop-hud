@@ -22,6 +22,8 @@ final class DropHudConfig {
 	/** In blocks. The server may send items from less far away. */
 	int range = 48;
 	Rarity lowest = Rarity.UNKNOWN;
+	/** Also what other mobs dropped and what players threw away. */
+	boolean everything = false;
 
 	private static Path path() {
 		return FabricLoader.getInstance().getConfigDir().resolve("drophud.json");

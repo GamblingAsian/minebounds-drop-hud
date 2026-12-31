@@ -33,6 +33,7 @@ final class DropHudScreen extends Screen {
 		option(() -> "Most lines: " + c.maxLines, () -> c.maxLines = c.maxLines >= 20 ? 5 : c.maxLines + 5);
 		option(() -> "Scale: " + c.scale, () -> c.scale = c.scale >= 2f ? 0.5f : c.scale + 0.25f);
 		option(() -> "Background: " + c.panelOpacity + "%", () -> c.panelOpacity = c.panelOpacity >= 100 ? 0 : c.panelOpacity + 20);
+		option(() -> "From: " + (c.everything ? "everything nearby" : "my mob only"), () -> c.everything = !c.everything);
 	}
 
 	private void option(Supplier<String> label, Runnable change) {
@@ -42,7 +43,7 @@ final class DropHudScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.literal(label.get()), button -> {
 			change.run();
 			button.setMessage(Component.literal(label.get()));
-		}).pos(width / 2 - 152 + column * 154, height - 76 + row * 22).size(150, 20).build());
+		}).pos(width / 2 - 152 + column * 154, height - 98 + row * 22).size(150, 20).build());
 	}
 
 	@Override
@@ -50,7 +51,7 @@ final class DropHudScreen extends Screen {
 		DropHudRenderer.drawForSettings(graphics);
 		super.extractRenderState(graphics);
 		String help = "Drag the HUD to move it. Esc saves.";
-		graphics.text(font, help, (width - font.width(help)) / 2, height - 90, 0xFFFFFFFF, true);
+		graphics.text(font, help, (width - font.width(help)) / 2, height - 112, 0xFFFFFFFF, true);
 	}
 
 	@Override

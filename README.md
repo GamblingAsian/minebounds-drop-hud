@@ -1,7 +1,7 @@
 # MineBounds Drop HUD (Minecraft 26.4.1, Fabric)
 
-Lists the custom drops lying around you before you pick them up: rarest first, with how many there are and how far
-away the nearest one is.
+Lists the custom drops of the mob you killed before you pick them up: rarest first, with how many there are and how
+far away the nearest one is.
 
 ## Get the jar
 
@@ -22,8 +22,11 @@ last and only show with "Show: Every drop".
 
 ## Good to know
 
-- Every item with a custom name counts, also one that a player dropped. Normal Minecraft items are left out.
-- It shows other players' loot too if the server sends it to you. The game doesn't say whose it is.
+- Your mob is one you hit by hand, or else the closest one being fought when it dies, unless another player stands
+  closer to it. The server doesn't say where an item came from, so the mod goes by the place and the moment that it
+  appears. Items that players throw on the ground are left out.
+- Is something missing? Set "From" to "everything nearby" in `/drophud` to list all custom items on the ground.
+- Every item with a custom name counts. Normal Minecraft items are left out.
 - A drop shows up once the mob is dead. Before that, the server hasn't decided on it.
 - It only reads what the server already sent. It sends nothing, picks nothing up and changes no items.
 

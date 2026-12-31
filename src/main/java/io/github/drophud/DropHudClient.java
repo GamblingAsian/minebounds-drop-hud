@@ -30,12 +30,15 @@ public final class DropHudClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		config = DropHudConfig.load();
 		AutoUpdater.start();
+		LootWatcher.register();
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), new DropHudRenderer());
 		ClientTickEvents.END_CLIENT_TICK.register(DropHudClient::tick);
 		registerCommands();
 	}
 
 	private static void tick(Minecraft client) {
+		LootWatcher.tick(client);
+
 		if (client.level == null) {
 			drops = List.of();
 		} else if (++ticks % SCAN_TICKS == 0) {

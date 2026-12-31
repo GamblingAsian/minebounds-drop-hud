@@ -3,7 +3,7 @@
   "id": "drophud",
   "version": "${version}",
   "name": "MineBounds Drop HUD",
-  "description": "Lists the custom drops lying around you, rarest first, before you pick them up.",
+  "description": "Lists the custom drops of the mob you killed, rarest first, before you pick them up.",
   "environment": "client",
   "entrypoints": {
     "client": ["io.github.drophud.DropHudClient"]

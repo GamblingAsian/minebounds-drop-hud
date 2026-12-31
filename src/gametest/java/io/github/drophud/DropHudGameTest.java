@@ -34,6 +34,8 @@ public final class DropHudGameTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			check("nothing is shown without drops", shown().isEmpty());
 			mob();
+			crowd();
+			context.runOnClient(client -> DropHudClient.config.everything = true);
 			ground();
 			settings();
 			pickUp();
@@ -54,6 +56,38 @@ public final class DropHudGameTest implements FabricClientGameTest {
 		until("the mob's drop shows up", () -> shown().equals(List.of("Sewer Key")));
 		run("kill @e[type=item]");
 		until("and goes away", () -> shown().isEmpty());
+	}
+
+	/** Another fight farther away, a pet right beside the player and an item on the ground. */
+	private void crowd() {
+		// The last mob died here, so an item that appears right away would count as its loot.
+		context.waitTicks(40);
+		run("summon cow 1.5 100 1.5 {NoAI:1b,Tags:['pet']}");
+		husk("near", 5, "Infested Key");
+		husk("far", 14, "Elder Scroll");
+		item(2, 6, "feather", 1, "custom_name='Thrown Away'");
+		context.waitTicks(60);
+		check("a thrown item is not shown: " + shown(), shown().isEmpty());
+		run("damage @e[tag=near,limit=1] 1 minecraft:player_attack by @p");
+		run("damage @e[tag=far,limit=1] 1 minecraft:player_attack by @p");
+		context.waitTicks(20);
+		run("damage @e[tag=far,limit=1] 1000 minecraft:player_attack by @p");
+		context.waitTicks(30);
+		check("the drop of the mob farther away is not shown: " + shown(), shown().isEmpty());
+		run("damage @e[tag=near,limit=1] 1000 minecraft:player_attack by @p");
+		until("only the closest mob's drop shows up", () -> shown().equals(List.of("Infested Key")));
+		context.waitTicks(60);
+		check("and stays until it is picked up: " + shown(), shown().equals(List.of("Infested Key")));
+		context.takeScreenshot("crowd");
+		run("kill @e[tag=pet]");
+		run("kill @e[type=item]");
+		until("nothing is left", () -> shown().isEmpty());
+	}
+
+	private void husk(String tag, int z, String drop) {
+		run("summon husk 0.5 100 " + z + ".5 {NoAI:1b,Tags:['" + tag + "'],DeathLootTable:'minecraft:empty',"
+				+ "equipment:{mainhand:{id:'minecraft:tripwire_hook',count:1,components:{custom_name:'" + drop + "'}}},"
+				+ "drop_chances:{mainhand:2.0f}}");
 	}
 
 	private void ground() {

@@ -15,7 +15,7 @@ for mob in data["mobs"]:
     for drop in mob["drops"]:
         start, _, number = drop["odds"].partition("1 in ")
         # "1 in 6 to 12" counts as 6. "Almost always" and "always" count as 1.
-    n = float(number.split(" to ")[0].replace(",", "")) if number and not start else 1.0
+        n = float(number.split(" to ")[0].replace(",", "")) if number and not start else 1.0
         best[drop["item"]] = min(n, best.get(drop["item"], n))
 
 lines = [f"# Name, rarity (0 Common to 4 Hyper Rare), best odds as 1 in N (0: no mob drops it). Wiki, {data['read']}"]

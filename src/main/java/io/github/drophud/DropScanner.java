@@ -78,7 +78,7 @@ final class DropScanner {
 	/** Without the text in the pack's fonts, which can be labels and spacing around the name. */
 	private static String inNormalFont(Component name) {
 		StringBuilder text = new StringBuilder();
-		name.visit((style, part) -> {
+		name.visitWithoutResult((style, part) -> {
 			if (style.getFont().equals(FontDescription.DEFAULT)) {
 				text.append(part);
 			}

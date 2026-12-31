@@ -32,11 +32,21 @@ final class DropScanner {
 		for (ItemEntity entity : client.level.getEntitiesOfClass(ItemEntity.class, client.player.getBoundingBox().inflate(config.range))) {
 			double distance = client.player.distanceTo(entity);
 
-			if (entity.isAlive() && distance <= config.range && (config.everything || LootWatcher.isLoot(entity))) {
+			if (entity.isAlive() && distance <= config.range) {
 				Row<ItemStack> row = row(entity, distance);
 
-				if (row != null) {
+				if (row == null) {
+					continue;
+				}
+
+				if (config.everything || LootWatcher.isLoot(entity)) {
 					found.add(row);
+				} else {
+					String reason = LootWatcher.takeReason(entity);
+
+					if (reason != null) {
+						DropHudClient.LOGGER.info("Left out {}: {}", row.name(), reason);
+					}
 				}
 			}
 		}

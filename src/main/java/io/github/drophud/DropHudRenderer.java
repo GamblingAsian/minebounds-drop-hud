@@ -36,8 +36,8 @@ final class DropHudRenderer implements HudElement {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		// The settings screen draws the HUD itself, because everything behind a screen is blurred.
-		if (Minecraft.getInstance().gui.screen() instanceof DropHudScreen) {
+		// These screens draw the HUD themselves, because everything behind a screen is blurred.
+		if (Minecraft.getInstance().gui.screen() instanceof DropHudScreen || MenuHook.moving()) {
 			return;
 		}
 

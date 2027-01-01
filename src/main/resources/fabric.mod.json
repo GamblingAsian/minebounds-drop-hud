@@ -6,7 +6,8 @@
   "description": "Lists the custom drops of the mob you killed, rarest first, before you pick them up.",
   "environment": "client",
   "entrypoints": {
-    "client": ["io.github.drophud.DropHudClient"]
+    "client": ["io.github.drophud.DropHudClient"],
+    "gamblingasian:menu": ["io.github.drophud.MenuEntry"]
   },
   "depends": {
     "fabricloader": ">=0.20.1",

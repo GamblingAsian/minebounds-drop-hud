@@ -4,6 +4,7 @@ import io.github.drophud.core.DropList;
 import io.github.drophud.core.DropList.Row;
 import io.github.drophud.core.ItemName;
 import io.github.drophud.core.LootRule;
+import io.github.drophud.core.LootRule.Thrower;
 import io.github.drophud.core.Rarity;
 import io.github.drophud.core.Versions;
 import io.github.drophud.core.WikiItems;
@@ -44,15 +45,16 @@ public final class CoreCheck {
 	}
 
 	private static void loot() {
-		double nobody = Double.POSITIVE_INFINITY;
-		check("a mob's drop counts", LootRule.whyNot(4, 9, false, false, true) == null);
-		check("also with nobody else around", LootRule.whyNot(16, nobody, false, false, true) == null);
-		check("what another player throws doesn't", LootRule.whyNot(4, 1.3, false, false, true) != null);
-		check("another player's fight doesn't", LootRule.whyNot(9, 4, false, false, true) != null);
-		check("what the player throws doesn't", LootRule.whyNot(1.3, nobody, true, false, true) != null);
-		check("what lay there on arrival doesn't", LootRule.whyNot(4, nobody, false, true, true) != null);
-		check("an old item that comes into view doesn't", LootRule.whyNot(16, nobody, false, false, false) != null);
-		check("something far away doesn't", LootRule.whyNot(40, nobody, false, false, true) != null);
+		check("a mob's drop counts", LootRule.whyNot(13, Thrower.NOBODY, false, false) == null);
+		check("what the player throws doesn't", LootRule.whyNot(1.3, Thrower.YOU, false, true) != null);
+		check("what another player throws doesn't", LootRule.whyNot(4, Thrower.SOMEONE_ELSE, false, true) != null);
+		check("what lay there on arrival doesn't", LootRule.whyNot(4, Thrower.NOBODY, true, true) != null);
+		check("an old item that comes into view doesn't", LootRule.whyNot(20, Thrower.NOBODY, false, false) != null);
+		check("something far away doesn't", LootRule.whyNot(40, Thrower.NOBODY, false, true) != null);
+		check("a throw starts at the hands", LootRule.isAtHands(0, 0.3, true) && LootRule.isAtHands(0, 0.3, false));
+		check("also by a player who is running", LootRule.isAtHands(1, 0.5, false));
+		check("loot of a mob that touches a player doesn't", !LootRule.isAtHands(0.4, 1.6, true) && !LootRule.isAtHands(0.4, 1.6, false));
+		check("loot two blocks from a player doesn't", !LootRule.isAtHands(2, 0.3, false));
 	}
 
 	private static Row<String> row(String name, Rarity rarity, double oneIn, int count, double distance) {

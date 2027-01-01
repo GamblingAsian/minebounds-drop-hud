@@ -1,9 +1,12 @@
 package io.github.drophud;
 
 import io.github.drophud.core.LootRule;
+import io.github.drophud.core.LootRule.Thrower;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -11,16 +14,16 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Applies {@link LootRule} to every item the moment it appears. */
+/** Knows which items on the ground are the player's loot: by the server's glow, or else by {@link LootRule}. */
 final class LootWatcher {
 	/** A faster move than this in one tick is a teleport. */
 	private static final double TELEPORT = 8;
 	private static final int ARRIVING_TICKS = 40;
-	/** Items are thrown from just below the eyes. Loot starts lower or away from the player. */
-	private static final double BELOW_EYES = 0.3;
 
 	/** Why an item on the ground is not the player's loot, by its id. Loot has an empty text. */
 	private static final Map<Integer, String> SEEN = new HashMap<>();
+	private static final Set<Integer> LOGGED = new HashSet<>();
+	private static final Set<Integer> LOGGED_GLOW = new HashSet<>();
 	private static ClientLevel level;
 	private static Vec3 position;
 	private static int arriving = ARRIVING_TICKS;
@@ -48,23 +51,21 @@ final class LootWatcher {
 		}
 
 		double distance = client.player.distanceTo(item);
-		double nearestOther = Double.POSITIVE_INFINITY;
+		Thrower thrower = Thrower.NOBODY;
 
 		for (Player player : world.players()) {
-			if (player != client.player && isPerson(client, player)) {
-				nearestOther = Math.min(nearestOther, player.distanceTo(item));
+			boolean you = player == client.player;
+
+			if ((you || isPerson(client, player)) && LootRule.isAtHands(Math.hypot(item.getX() - player.getX(),
+					item.getZ() - player.getZ()), player.getEyeY() - item.getY(), you)) {
+				thrower = you ? Thrower.YOU : Thrower.SOMEONE_ELSE;
+				break;
 			}
 		}
 
 		boolean here = world == level && arriving == 0 && !teleported(client);
-		String whyNot = LootRule.whyNot(distance, nearestOther, isThrown(client.player, item), !here, newest);
-		SEEN.put(item.getId(), whyNot == null ? "" : String.format(Locale.ROOT,
-				"%s (item %.1f blocks from you, %.1f from the nearest other player)", whyNot, distance, nearestOther));
-	}
-
-	private static boolean isThrown(Player player, ItemEntity item) {
-		return Math.hypot(item.getX() - player.getX(), item.getZ() - player.getZ()) < 0.5
-				&& Math.abs(item.getY() - player.getEyeY() + BELOW_EYES) < 0.3;
+		String whyNot = LootRule.whyNot(distance, thrower, !here, newest);
+		SEEN.put(item.getId(), whyNot == null ? "" : String.format(Locale.ROOT, "%s (%.1f blocks from you)", whyNot, distance));
 	}
 
 	/** Servers can make mobs and shopkeepers that look like players. */
@@ -82,6 +83,8 @@ final class LootWatcher {
 			level = client.level;
 			position = null;
 			SEEN.clear();
+			LOGGED.clear();
+			LOGGED_GLOW.clear();
 			newestThisTick = Integer.MIN_VALUE;
 		}
 
@@ -95,19 +98,27 @@ final class LootWatcher {
 		position = client.player.position();
 	}
 
-	static boolean isLoot(ItemEntity item) {
-		return "".equals(SEEN.get(item.getId()));
+	/** MineBounds gives every player's own loot a white glow that only they see. */
+	static boolean hasLootGlow(ItemEntity item) {
+		return item.isCurrentlyGlowing() && (item.getTeamColor() & 0xFFFFFF) == 0xFFFFFF;
 	}
 
-	/** Said once for each item, for the log. Null if there is nothing new to say. */
-	static String takeReason(ItemEntity item) {
-		String reason = SEEN.get(item.getId());
+	/** The glow is certain. The rule is a guess, for loot without it. */
+	static boolean isLoot(ItemEntity item) {
+		return hasLootGlow(item) || "".equals(SEEN.get(item.getId()));
+	}
 
-		if (reason == null || reason.isEmpty() || reason.equals("logged")) {
+	/** What the log says about an item, once for each and again when it starts to glow. Null if there is nothing new. */
+	static String takeNote(ItemEntity item) {
+		boolean glow = hasLootGlow(item);
+
+		if (!(glow ? LOGGED_GLOW : LOGGED).add(item.getId())) {
 			return null;
 		}
 
-		SEEN.put(item.getId(), "logged");
-		return reason;
+		String whyNot = SEEN.get(item.getId());
+		String rule = whyNot == null ? "not seen when it appeared" : whyNot.isEmpty() ? "yours, nobody threw it" : whyNot;
+		return glow ? "yours, it has the white glow (else: " + rule + ")" : rule + (item.isCurrentlyGlowing()
+				? String.format(Locale.ROOT, ", glows in color %06X", item.getTeamColor() & 0xFFFFFF) : ", no glow");
 	}
 }

@@ -41,12 +41,12 @@ final class DropScanner {
 
 				if (config.everything || LootWatcher.isLoot(entity)) {
 					found.add(row);
-				} else {
-					String reason = LootWatcher.takeReason(entity);
+				}
 
-					if (reason != null) {
-						DropHudClient.LOGGER.info("Left out {}: {}", row.name(), reason);
-					}
+				String note = LootWatcher.takeNote(entity);
+
+				if (note != null) {
+					DropHudClient.LOGGER.info("{}: {}", row.name(), note);
 				}
 			}
 		}
@@ -62,7 +62,8 @@ final class DropScanner {
 			return null;
 		}
 
-		boolean custom = hasOwnName(stack);
+		// The player's own loot is always listed, whatever its name is.
+		boolean custom = hasOwnName(stack) || LootWatcher.hasLootGlow(entity);
 		// Some servers put the name over the item instead of in it. That can also be a count over a normal
 		// item, so then the wiki has to know it.
 		Component name = custom ? stack.getHoverName() : entity.getCustomName();

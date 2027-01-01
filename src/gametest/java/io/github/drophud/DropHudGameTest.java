@@ -86,9 +86,12 @@ public final class DropHudGameTest implements FabricClientGameTest {
 		run("tp @a 0.5 100 -100.5");
 		context.waitTicks(60);
 		item(0, 6, "feather", 1, "custom_name='Already There'");
+		run("summon item 1.5 100 12.5 {Glowing:1b,Item:{id:'minecraft:feather',count:1,components:{custom_name:'Cursed Brooch'}}}");
+		run("summon item 2.5 100 12.5 {Glowing:1b,Item:{id:'minecraft:emerald',count:1}}");
 		run("tp @a 0.5 100 0.5 0 20");
 		context.waitTicks(80);
-		check("what lay there on arrival is not shown: " + shown(), shown().isEmpty());
+		check("what lay there on arrival is not shown, but glowing loot always is: " + shown(),
+				shown().equals(List.of("Cursed Brooch", "Emerald")));
 		run("kill @e[type=item]");
 	}
 

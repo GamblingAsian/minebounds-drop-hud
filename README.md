@@ -24,11 +24,12 @@ All settings are also in the [MineBounds Mod Menu](https://github.com/GamblingAs
 
 ## Good to know
 
-- The server doesn't say where an item came from, so an item counts as yours if it appears within 24 blocks and no other
-  player is closer to it. That leaves out what others throw on the ground or get from their own fights. What you throw
-  yourself, and what already lay there when you came, is left out too.
+- MineBounds gives your own loot a [white glow](https://minebounds.com/wiki/drops). Every item with it is listed.
+- The server never shows you other players' loot, so an item without the glow is listed too if it newly appears within
+  24 blocks. Left out are items that start at a player's hands, because somebody threw them, and what already lay there
+  when you came.
 - Is something missing? Set "From" to "everything nearby" in `/drophud` to list all custom items on the ground.
-  `logs/latest.log` says why each item was left out.
+  `logs/latest.log` says for each item why it is listed or not.
 - Every item with a custom name counts. Normal Minecraft items are left out.
 - A drop shows up once the mob is dead. Before that, the server hasn't decided on it.
 - It only reads what the server already sent. It sends nothing, picks nothing up and changes no items.

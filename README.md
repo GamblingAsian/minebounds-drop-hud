@@ -20,6 +20,8 @@ The name's color is the item's rarity on the wiki: gray Common, green Uncommon, 
 Hyper Rare. Within one rarity, the item with the worst odds comes first. White names aren't on the wiki yet; they come
 last and only show with "Show: Every drop".
 
+All settings are also in the [MineBounds Mod Menu](https://github.com/GamblingAsian/minebounds-mod-menu) (F8), if you have that mod.
+
 ## Good to know
 
 - The server doesn't say where an item came from, so an item counts as yours if it appears within 24 blocks and no other

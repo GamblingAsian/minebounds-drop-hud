@@ -1,7 +1,8 @@
 package io.github.drophud.core;
 
 /**
- * Decides whether an item that just appeared is the player's loot. The server doesn't say where an item came from, and
+ * Guesses whether an item that just appeared is the player's loot, for items without the white glow that MineBounds
+ * gives to loot. Without it, nothing says where an item came from, and
  * its mobs can be models that the game doesn't know as mobs. So this goes by who is around: what someone else throws or
  * earns lands closer to them than to the player.
  */
